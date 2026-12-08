@@ -1,0 +1,2811 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asesmen Sumatif Informatika dan KKA 2026/2027</title>
+
+  <!-- Tailwind CSS CDN untuk tata letak responsif dan modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- SheetJS CDN untuk fitur opsional Muat File Excel (.xlsx) oleh Guru -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Custom Styles: Animasi Emas, Perak, Perunggu & Efek Visual -->
+  <style id="custom-styles">
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Animasi kilau metalik melintang untuk kartu Juara 1, 2, 3 */
+    @keyframes metallicSweep {
+      0% { transform: translateX(-150%) skewX(-25deg); }
+      45% { transform: translateX(250%) skewX(-25deg); }
+      100% { transform: translateX(250%) skewX(-25deg); }
+    }
+
+    /* Animasi melayang lembut pada piala/medali */
+    @keyframes floatTrophy {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+
+    /* Animasi masuk memantul */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(16px); }
+      65% { opacity: 1; transform: scale(1.015) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Animasi pendaran aura Emas */
+    @keyframes glowGold {
+      0%, 100% { box-shadow: 0 0 22px rgba(245, 158, 11, 0.45), 0 12px 32px -8px rgba(217, 119, 6, 0.35); }
+      50% { box-shadow: 0 0 42px rgba(251, 191, 36, 0.8), 0 16px 40px -6px rgba(245, 158, 11, 0.55); }
+    }
+
+    /* Animasi pendaran aura Perak */
+    @keyframes glowSilver {
+      0%, 100% { box-shadow: 0 0 22px rgba(148, 163, 184, 0.45), 0 12px 32px -8px rgba(100, 116, 139, 0.35); }
+      50% { box-shadow: 0 0 40px rgba(203, 213, 225, 0.85), 0 16px 40px -6px rgba(148, 163, 184, 0.55); }
+    }
+
+    /* Animasi pendaran aura Perunggu */
+    @keyframes glowBronze {
+      0%, 100% { box-shadow: 0 0 22px rgba(217, 119, 6, 0.4), 0 12px 32px -8px rgba(154, 52, 18, 0.35); }
+      50% { box-shadow: 0 0 40px rgba(234, 88, 12, 0.7), 0 16px 40px -6px rgba(180, 83, 9, 0.55); }
+    }
+
+    /* Animasi bintang berkedip */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.75) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.2) rotate(25deg); }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-float-trophy {
+      animation: floatTrophy 3s ease-in-out infinite;
+    }
+
+    .animate-twinkle {
+      animation: twinkle 2.2s ease-in-out infinite;
+    }
+
+    .medal-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .medal-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      animation: metallicSweep 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Tema Emas (Peringkat 1) */
+    .theme-gold {
+      background: linear-gradient(135deg, #451a03 0%, #92400e 35%, #d97706 70%, #fbbf24 100%);
+      border: 2px solid #fde68a;
+      animation: glowGold 2.6s ease-in-out infinite;
+    }
+
+    /* Tema Perak (Peringkat 2) */
+    .theme-silver {
+      background: linear-gradient(135deg, #1e293b 0%, #475569 38%, #94a3b8 75%, #e2e8f0 100%);
+      border: 2px solid #f1f5f9;
+      animation: glowSilver 2.6s ease-in-out infinite;
+    }
+
+    /* Tema Perunggu (Peringkat 3) */
+    .theme-bronze {
+      background: linear-gradient(135deg, #431407 0%, #7c2d12 38%, #c2410c 72%, #fb923c 100%);
+      border: 2px solid #fed7aa;
+      animation: glowBronze 2.6s ease-in-out infinite;
+    }
+
+    /* Canvas partikel perayaan di atas layar (tidak menghalangi klik) */
+    #celebration-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-200 selection:text-indigo-900">
+
+  <!-- ===================================================================== -->
+  <!-- RAW DATA EXCEL ASLI TERTEMPEL DI HTML (4 KELAS: X-1, X-2, XI-2, XII-2)-->
+  <!-- Diolah secara lokal menggunakan JavaScript                            -->
+  <!-- ===================================================================== -->
+  <script id="raw-excel-data" type="application/json">
+{
+  "config": {
+    "appTitle": "Hasil Asesmen Sumatif",
+    "academicYear": "2026/2027",
+    "kkm": 75,
+    "isDemoData": false,
+    "hideTeacherButton": true
+  },
+  "classes": [
+    {
+      "id": "X-1",
+      "name": "Kelas X-1",
+      "subject": "Informatika / KKA",
+      "sourceFile": "AsesmenSumatifX-1-2026-2027-InformatikaKKA-nilai.xlsx",
+      "rows": [
+        {
+          "namaDepan": "ABDUL RAHIM",
+          "namaBelakang": "",
+          "alamatSurel": "0103808007@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:39",
+          "selesai": "7 Desember 2026  11:05",
+          "durasi": "26 min 19 detik",
+          "nilai": "60,00"
+        },
+        {
+          "namaDepan": "AHMAD SAIKHU",
+          "namaBelakang": "",
+          "alamatSurel": "0113707687@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  11:08",
+          "durasi": "29 min 12 detik",
+          "nilai": "60,00"
+        },
+        {
+          "namaDepan": "AHMAT FADILAH AKBAR",
+          "namaBelakang": "",
+          "alamatSurel": "0111804550@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  10:56",
+          "durasi": "17 min 10 detik",
+          "nilai": "60,00"
+        },
+        {
+          "namaDepan": "AINUN ZAHRA",
+          "namaBelakang": "",
+          "alamatSurel": "0101716833@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:39",
+          "selesai": "7 Desember 2026  11:01",
+          "durasi": "21 min 47 detik",
+          "nilai": "60,00"
+        },
+        {
+          "namaDepan": "ANISA RAHMAH",
+          "namaBelakang": "",
+          "alamatSurel": "3110685805@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:39",
+          "selesai": "7 Desember 2026  11:15",
+          "durasi": "36 min 1 detik",
+          "nilai": "87,50"
+        },
+        {
+          "namaDepan": "DINDA AYU",
+          "namaBelakang": "",
+          "alamatSurel": "0115246249@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  11:06",
+          "durasi": "27 min 55 detik",
+          "nilai": "57,50"
+        },
+        {
+          "namaDepan": "DZAKY NAUFAL ALQIARO",
+          "namaBelakang": "",
+          "alamatSurel": "0101645402@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:39",
+          "selesai": "7 Desember 2026  11:09",
+          "durasi": "30 min 36 detik",
+          "nilai": "65,00"
+        },
+        {
+          "namaDepan": "IKRIMAH PADILLA",
+          "namaBelakang": "",
+          "alamatSurel": "3119894678@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  11:19",
+          "durasi": "41 min 7 detik",
+          "nilai": "60,00"
+        },
+        {
+          "namaDepan": "IMAM MAHDI",
+          "namaBelakang": "",
+          "alamatSurel": "0116987764@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  11:05",
+          "durasi": "26 min 46 detik",
+          "nilai": "52,50"
+        },
+        {
+          "namaDepan": "KADE CLARA FREDERIKA",
+          "namaBelakang": "",
+          "alamatSurel": "0124780228@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:39",
+          "selesai": "7 Desember 2026  11:03",
+          "durasi": "23 min 59 detik",
+          "nilai": "40,00"
+        },
+        {
+          "namaDepan": "KEVIN PRATAMA",
+          "namaBelakang": "",
+          "alamatSurel": "0106965652@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:41",
+          "selesai": "7 Desember 2026  11:09",
+          "durasi": "27 min 34 detik",
+          "nilai": "47,50"
+        },
+        {
+          "namaDepan": "M. FAHRI SYAH",
+          "namaBelakang": "",
+          "alamatSurel": "0117972503@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:39",
+          "selesai": "7 Desember 2026  11:19",
+          "durasi": "39 min 39 detik",
+          "nilai": "42,50"
+        },
+        {
+          "namaDepan": "MARIO DAVID SILVA",
+          "namaBelakang": "",
+          "alamatSurel": "0117486831@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:39",
+          "selesai": "7 Desember 2026  11:10",
+          "durasi": "31 min 1 detik",
+          "nilai": "50,00"
+        },
+        {
+          "namaDepan": "MAULYDAH",
+          "namaBelakang": "",
+          "alamatSurel": "0129921364@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  11:06",
+          "durasi": "27 min 35 detik",
+          "nilai": "67,50"
+        },
+        {
+          "namaDepan": "MILA AULIA",
+          "namaBelakang": "",
+          "alamatSurel": "0119817445@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  11:01",
+          "durasi": "23 min 1 detik",
+          "nilai": "70,00"
+        },
+        {
+          "namaDepan": "MIYA",
+          "namaBelakang": "",
+          "alamatSurel": "3118513573@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  11:06",
+          "durasi": "27 min 44 detik",
+          "nilai": "57,50"
+        },
+        {
+          "namaDepan": "MUHAMMAD SULTAN",
+          "namaBelakang": "",
+          "alamatSurel": "0108594071@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  11:04",
+          "durasi": "26 min",
+          "nilai": "52,50"
+        },
+        {
+          "namaDepan": "MUHAMMAD SYABRIANOOR",
+          "namaBelakang": "",
+          "alamatSurel": "0112707278@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  11:03",
+          "durasi": "24 min 39 detik",
+          "nilai": "52,50"
+        },
+        {
+          "namaDepan": "NADA ANINDIA",
+          "namaBelakang": "",
+          "alamatSurel": "3119818718@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  11:20",
+          "durasi": "41 min 54 detik",
+          "nilai": "65,00"
+        },
+        {
+          "namaDepan": "NIDA HASANAH",
+          "namaBelakang": "",
+          "alamatSurel": "3117726144@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:39",
+          "selesai": "7 Desember 2026  11:20",
+          "durasi": "41 min 38 detik",
+          "nilai": "65,00"
+        },
+        {
+          "namaDepan": "NINA NURJANAH",
+          "namaBelakang": "",
+          "alamatSurel": "0108880441@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  11:07",
+          "durasi": "29 min 18 detik",
+          "nilai": "97,50"
+        },
+        {
+          "namaDepan": "NORHIKMAH",
+          "namaBelakang": "",
+          "alamatSurel": "0104184227@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  11:11",
+          "durasi": "33 min 15 detik",
+          "nilai": "62,50"
+        },
+        {
+          "namaDepan": "PUTRI",
+          "namaBelakang": "",
+          "alamatSurel": "0117477065@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  10:52",
+          "durasi": "13 min 48 detik",
+          "nilai": "62,50"
+        },
+        {
+          "namaDepan": "SAHRUDIN",
+          "namaBelakang": "",
+          "alamatSurel": "0107678331@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  11:01",
+          "durasi": "22 min 36 detik",
+          "nilai": "60,00"
+        },
+        {
+          "namaDepan": "SALSA LUTFIANA DEWI",
+          "namaBelakang": "",
+          "alamatSurel": "0108553526@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:39",
+          "selesai": "7 Desember 2026  11:03",
+          "durasi": "24 min 6 detik",
+          "nilai": "57,50"
+        },
+        {
+          "namaDepan": "SINTIA",
+          "namaBelakang": "",
+          "alamatSurel": "0101820748@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:40",
+          "selesai": "7 Desember 2026  11:13",
+          "durasi": "33 min 16 detik",
+          "nilai": "50,00"
+        },
+        {
+          "namaDepan": "ZIT ELMA",
+          "namaBelakang": "",
+          "alamatSurel": "3116393119@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:38",
+          "selesai": "7 Desember 2026  11:19",
+          "durasi": "40 min 22 detik",
+          "nilai": "67,50"
+        }
+      ]
+    },
+    {
+      "id": "X-2",
+      "name": "Kelas X-2",
+      "subject": "Informatika / KKA",
+      "sourceFile": "AsesmenSumatifX-2-2026-2027-InformatikaKKA-nilai.xlsx",
+      "rows": [
+        {
+          "namaDepan": "AHMAD FITRIADI",
+          "namaBelakang": "",
+          "alamatSurel": "0118454253@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:44",
+          "selesai": "7 Desember 2026  11:05",
+          "durasi": "21 min 29 detik",
+          "nilai": "50,00"
+        },
+        {
+          "namaDepan": "AHMAD HUSAIRI",
+          "namaBelakang": "",
+          "alamatSurel": "0111003390@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:45",
+          "selesai": "7 Desember 2026  11:14",
+          "durasi": "29 min 30 detik",
+          "nilai": "15,00"
+        },
+        {
+          "namaDepan": "AHMAD VALEN",
+          "namaBelakang": "",
+          "alamatSurel": "0122182836@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:43",
+          "selesai": "7 Desember 2026  11:14",
+          "durasi": "31 min 19 detik",
+          "nilai": "50,00"
+        },
+        {
+          "namaDepan": "AINUN NAZWA",
+          "namaBelakang": "",
+          "alamatSurel": "3115117495@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:43",
+          "selesai": "7 Desember 2026  11:20",
+          "durasi": "36 min 9 detik",
+          "nilai": "27,50"
+        },
+        {
+          "namaDepan": "ALMUNA",
+          "namaBelakang": "",
+          "alamatSurel": "0118139411@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:43",
+          "selesai": "7 Desember 2026  11:16",
+          "durasi": "33 min 22 detik",
+          "nilai": "37,50"
+        },
+        {
+          "namaDepan": "ANANDA ARNI SAFIRA",
+          "namaBelakang": "",
+          "alamatSurel": "0116890700@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:42",
+          "selesai": "7 Desember 2026  11:14",
+          "durasi": "32 min 8 detik",
+          "nilai": "70,00"
+        },
+        {
+          "namaDepan": "BAHRUL ILMI",
+          "namaBelakang": "",
+          "alamatSurel": "3117493939@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:42",
+          "selesai": "7 Desember 2026  11:10",
+          "durasi": "27 min 55 detik",
+          "nilai": "37,50"
+        },
+        {
+          "namaDepan": "GITA SYAFA RAMADHANI",
+          "namaBelakang": "",
+          "alamatSurel": "0118142024@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:47",
+          "selesai": "7 Desember 2026  11:24",
+          "durasi": "37 min 22 detik",
+          "nilai": "52,50"
+        },
+        {
+          "namaDepan": "M. YUSUF",
+          "namaBelakang": "",
+          "alamatSurel": "0113597154@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:42",
+          "selesai": "7 Desember 2026  11:07",
+          "durasi": "25 min 33 detik",
+          "nilai": "22,50"
+        },
+        {
+          "namaDepan": "MIA RIGINA PUTRI",
+          "namaBelakang": "",
+          "alamatSurel": "0105667061@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:59",
+          "selesai": "7 Desember 2026  11:20",
+          "durasi": "21 min 8 detik",
+          "nilai": "45,00"
+        },
+        {
+          "namaDepan": "MILNA AULLIYA",
+          "namaBelakang": "",
+          "alamatSurel": "0111779909@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:43",
+          "selesai": "7 Desember 2026  11:16",
+          "durasi": "32 min 47 detik",
+          "nilai": "40,00"
+        },
+        {
+          "namaDepan": "MUHAMAD SATRIA",
+          "namaBelakang": "",
+          "alamatSurel": "0117350366@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:48",
+          "selesai": "7 Desember 2026  11:26",
+          "durasi": "38 min 26 detik",
+          "nilai": "25,00"
+        },
+        {
+          "namaDepan": "MUTIA",
+          "namaBelakang": "",
+          "alamatSurel": "0113489991@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:42",
+          "selesai": "7 Desember 2026  11:08",
+          "durasi": "26 min 20 detik",
+          "nilai": "55,00"
+        },
+        {
+          "namaDepan": "NADA RAHMAH",
+          "namaBelakang": "",
+          "alamatSurel": "3111617240@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:42",
+          "selesai": "7 Desember 2026  11:15",
+          "durasi": "33 min 6 detik",
+          "nilai": "42,50"
+        },
+        {
+          "namaDepan": "NIDA JAMILAH",
+          "namaBelakang": "",
+          "alamatSurel": "0114541670@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:42",
+          "selesai": "7 Desember 2026  11:01",
+          "durasi": "18 min 49 detik",
+          "nilai": "82,50"
+        },
+        {
+          "namaDepan": "NINE MUTIA",
+          "namaBelakang": "",
+          "alamatSurel": "0113530353@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:42",
+          "selesai": "7 Desember 2026  11:14",
+          "durasi": "32 min 22 detik",
+          "nilai": "37,50"
+        },
+        {
+          "namaDepan": "NORMA RIAH",
+          "namaBelakang": "",
+          "alamatSurel": "0117003507@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:43",
+          "selesai": "7 Desember 2026  11:15",
+          "durasi": "32 min 9 detik",
+          "nilai": "62,50"
+        },
+        {
+          "namaDepan": "NUR AZIZAH",
+          "namaBelakang": "",
+          "alamatSurel": "0113196579@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:42",
+          "selesai": "7 Desember 2026  11:11",
+          "durasi": "29 min 18 detik",
+          "nilai": "37,50"
+        },
+        {
+          "namaDepan": "NURJANAH",
+          "namaBelakang": "",
+          "alamatSurel": "0101635347@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:42",
+          "selesai": "7 Desember 2026  11:15",
+          "durasi": "33 min 5 detik",
+          "nilai": "50,00"
+        },
+        {
+          "namaDepan": "PETRIYADI",
+          "namaBelakang": "",
+          "alamatSurel": "3104097022@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:42",
+          "selesai": "7 Desember 2026  11:06",
+          "durasi": "23 min 44 detik",
+          "nilai": "10,00"
+        },
+        {
+          "namaDepan": "QIQI KLAUDIA",
+          "namaBelakang": "",
+          "alamatSurel": "0113814713@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:43",
+          "selesai": "7 Desember 2026  11:10",
+          "durasi": "26 min 44 detik",
+          "nilai": "52,50"
+        },
+        {
+          "namaDepan": "RABIATUL ADAWIYAH",
+          "namaBelakang": "",
+          "alamatSurel": "3112211608@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:42",
+          "selesai": "7 Desember 2026  11:09",
+          "durasi": "27 min 34 detik",
+          "nilai": "57,50"
+        },
+        {
+          "namaDepan": "RABILA",
+          "namaBelakang": "",
+          "alamatSurel": "3110503268@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:42",
+          "selesai": "7 Desember 2026  11:16",
+          "durasi": "34 min 18 detik",
+          "nilai": "37,50"
+        },
+        {
+          "namaDepan": "RIFKY AULIA",
+          "namaBelakang": "",
+          "alamatSurel": "0114240229@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:47",
+          "selesai": "7 Desember 2026  11:09",
+          "durasi": "22 min 46 detik",
+          "nilai": "35,00"
+        },
+        {
+          "namaDepan": "RISKA",
+          "namaBelakang": "",
+          "alamatSurel": "0095539856@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:48",
+          "selesai": "7 Desember 2026  11:16",
+          "durasi": "27 min 51 detik",
+          "nilai": "35,00"
+        },
+        {
+          "namaDepan": "RISKI",
+          "namaBelakang": "",
+          "alamatSurel": "0104483142@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:42",
+          "selesai": "7 Desember 2026  11:12",
+          "durasi": "30 min 9 detik",
+          "nilai": "32,50"
+        },
+        {
+          "namaDepan": "WULANDARI",
+          "namaBelakang": "",
+          "alamatSurel": "0114785073@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "7 Desember 2026  10:44",
+          "selesai": "7 Desember 2026  11:19",
+          "durasi": "34 min 24 detik",
+          "nilai": "35,00"
+        }
+      ]
+    },
+    {
+      "id": "XI-2",
+      "name": "Kelas XI-2",
+      "subject": "Informatika",
+      "sourceFile": "AsesmenSumatifXI-2-2026-2027-Informatika-nilai.xlsx",
+      "rows": [
+        {
+          "namaDepan": "ARMANSAH",
+          "namaBelakang": "",
+          "alamatSurel": "3093110752@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  10:54",
+          "durasi": "13 min 56 detik",
+          "nilai": "56,00"
+        },
+        {
+          "namaDepan": "AULIA NUR SYIVA",
+          "namaBelakang": "",
+          "alamatSurel": "3108577761@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  10:59",
+          "durasi": "18 min 35 detik",
+          "nilai": "64,00"
+        },
+        {
+          "namaDepan": "BELLA NOVRIANTIKA",
+          "namaBelakang": "",
+          "alamatSurel": "0096391021@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  10:55",
+          "durasi": "14 min 36 detik",
+          "nilai": "52,00"
+        },
+        {
+          "namaDepan": "CHICI FAJRINA",
+          "namaBelakang": "",
+          "alamatSurel": "0099999789@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  11:00",
+          "durasi": "19 min 11 detik",
+          "nilai": "40,00"
+        },
+        {
+          "namaDepan": "DHINAR KUSUMA DWIPA",
+          "namaBelakang": "",
+          "alamatSurel": "0099275074@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  10:59",
+          "durasi": "18 min 28 detik",
+          "nilai": "60,00"
+        },
+        {
+          "namaDepan": "ENDAH PERMATA SARI",
+          "namaBelakang": "",
+          "alamatSurel": "0103260145@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  11:00",
+          "durasi": "19 min 55 detik",
+          "nilai": "44,00"
+        },
+        {
+          "namaDepan": "ERNI",
+          "namaBelakang": "",
+          "alamatSurel": "0114661595@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  11:03",
+          "durasi": "22 min 25 detik",
+          "nilai": "60,00"
+        },
+        {
+          "namaDepan": "FERDI GAZALI RAFIANUR",
+          "namaBelakang": "",
+          "alamatSurel": "0108861407@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  10:57",
+          "durasi": "16 min 28 detik",
+          "nilai": "36,00"
+        },
+        {
+          "namaDepan": "HALISA AMALIAH",
+          "namaBelakang": "",
+          "alamatSurel": "3100727217@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  10:55",
+          "durasi": "14 min 19 detik",
+          "nilai": "68,00"
+        },
+        {
+          "namaDepan": "HILYATUL AULIA",
+          "namaBelakang": "",
+          "alamatSurel": "3107236176@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  10:59",
+          "durasi": "18 min 54 detik",
+          "nilai": "40,00"
+        },
+        {
+          "namaDepan": "KHAIRIYAH",
+          "namaBelakang": "",
+          "alamatSurel": "3093978758@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  11:00",
+          "durasi": "19 min 41 detik",
+          "nilai": "48,00"
+        },
+        {
+          "namaDepan": "MAHDALENA INDRIANI",
+          "namaBelakang": "",
+          "alamatSurel": "0105336766@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  10:50",
+          "durasi": "9 min 52 detik",
+          "nilai": "28,00"
+        },
+        {
+          "namaDepan": "MUHAMAD AFDAL",
+          "namaBelakang": "",
+          "alamatSurel": "0107414005@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  10:54",
+          "durasi": "13 min 34 detik",
+          "nilai": "60,00"
+        },
+        {
+          "namaDepan": "MUHAMMAD FAUZAN",
+          "namaBelakang": "",
+          "alamatSurel": "0097285096@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  11:02",
+          "durasi": "21 min 59 detik",
+          "nilai": "44,00"
+        },
+        {
+          "namaDepan": "MUHAMMAD JALFI",
+          "namaBelakang": "",
+          "alamatSurel": "0092538617@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  11:05",
+          "durasi": "24 min 35 detik",
+          "nilai": "56,00"
+        },
+        {
+          "namaDepan": "MUHAMMAD SAFI'I",
+          "namaBelakang": "",
+          "alamatSurel": "0064031301@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  10:58",
+          "durasi": "17 min 36 detik",
+          "nilai": "48,00"
+        },
+        {
+          "namaDepan": "MUHAMMAD WAHYU ADI PRATAMA",
+          "namaBelakang": "",
+          "alamatSurel": "3108131840@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  11:02",
+          "durasi": "21 min 43 detik",
+          "nilai": "20,00"
+        },
+        {
+          "namaDepan": "NOR MUNAWARAH",
+          "namaBelakang": "",
+          "alamatSurel": "0102724442@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:43",
+          "selesai": "8 Desember 2026  11:05",
+          "durasi": "22 min 34 detik",
+          "nilai": "20,00"
+        },
+        {
+          "namaDepan": "NUR AZIJAH",
+          "namaBelakang": "",
+          "alamatSurel": "0102334096@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  10:57",
+          "durasi": "16 min 18 detik",
+          "nilai": "36,00"
+        },
+        {
+          "namaDepan": "PINA",
+          "namaBelakang": "",
+          "alamatSurel": "0109293294@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  10:57",
+          "durasi": "16 min 7 detik",
+          "nilai": "44,00"
+        },
+        {
+          "namaDepan": "PUTRI SARI",
+          "namaBelakang": "",
+          "alamatSurel": "0114231485@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:42",
+          "selesai": "8 Desember 2026  10:59",
+          "durasi": "17 min 50 detik",
+          "nilai": "56,00"
+        },
+        {
+          "namaDepan": "RACHEL CATUR FARAMITHA",
+          "namaBelakang": "",
+          "alamatSurel": "0101164707@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  11:02",
+          "durasi": "21 min 45 detik",
+          "nilai": "48,00"
+        },
+        {
+          "namaDepan": "RIZKA AMELIA",
+          "namaBelakang": "",
+          "alamatSurel": "3094939027@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  11:00",
+          "durasi": "19 min 32 detik",
+          "nilai": "16,00"
+        },
+        {
+          "namaDepan": "SITI RISKINA AMELIA",
+          "namaBelakang": "",
+          "alamatSurel": "0102180855@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  11:00",
+          "durasi": "19 min 20 detik",
+          "nilai": "52,00"
+        },
+        {
+          "namaDepan": "TIARA HANDAYANI",
+          "namaBelakang": "",
+          "alamatSurel": "0092224195@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  10:59",
+          "durasi": "18 min 39 detik",
+          "nilai": "24,00"
+        },
+        {
+          "namaDepan": "YULI YANTI EKA SINTA",
+          "namaBelakang": "",
+          "alamatSurel": "0102099924@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  10:59",
+          "durasi": "19 min",
+          "nilai": "40,00"
+        }
+      ]
+    },
+    {
+      "id": "XII-2",
+      "name": "Kelas XII-2",
+      "subject": "Informatika",
+      "sourceFile": "AsesmenSumatifXII-2-2026-2027-Informatika-nilai.xlsx",
+      "rows": [
+        {
+          "namaDepan": "DIMAS ARIYADITAMA",
+          "namaBelakang": "",
+          "alamatSurel": "0095524129@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  10:55",
+          "durasi": "14 min 24 detik",
+          "nilai": "64,00"
+        },
+        {
+          "namaDepan": "FITRIYANA",
+          "namaBelakang": "",
+          "alamatSurel": "0109605474@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  10:59",
+          "durasi": "18 min 9 detik",
+          "nilai": "68,00"
+        },
+        {
+          "namaDepan": "INDAH DIANI",
+          "namaBelakang": "",
+          "alamatSurel": "0098763941@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  10:58",
+          "durasi": "17 min 9 detik",
+          "nilai": "60,00"
+        },
+        {
+          "namaDepan": "JALITA MAHARANI",
+          "namaBelakang": "",
+          "alamatSurel": "3093435990@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:44",
+          "selesai": "8 Desember 2026  10:58",
+          "durasi": "13 min 46 detik",
+          "nilai": "52,00"
+        },
+        {
+          "namaDepan": "M.  ALIF BIRRU HUDA",
+          "namaBelakang": "",
+          "alamatSurel": "3099519022@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:44",
+          "selesai": "8 Desember 2026  11:00",
+          "durasi": "16 min 38 detik",
+          "nilai": "44,00"
+        },
+        {
+          "namaDepan": "MAHYA",
+          "namaBelakang": "",
+          "alamatSurel": "0093996736@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  10:53",
+          "durasi": "12 min 56 detik",
+          "nilai": "64,00"
+        },
+        {
+          "namaDepan": "MISLIA",
+          "namaBelakang": "",
+          "alamatSurel": "0098866711@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  10:58",
+          "durasi": "17 min 15 detik",
+          "nilai": "72,00"
+        },
+        {
+          "namaDepan": "MONICA AFRIANI",
+          "namaBelakang": "",
+          "alamatSurel": "3093225069@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  10:59",
+          "durasi": "18 min 27 detik",
+          "nilai": "52,00"
+        },
+        {
+          "namaDepan": "MUHAMAD",
+          "namaBelakang": "",
+          "alamatSurel": "3093440459@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:48",
+          "selesai": "8 Desember 2026  10:59",
+          "durasi": "10 min 31 detik",
+          "nilai": "20,00"
+        },
+        {
+          "namaDepan": "MUHAMMAD BAJA NURIZZATI. MA",
+          "namaBelakang": "",
+          "alamatSurel": "0096892066@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:42",
+          "selesai": "8 Desember 2026  11:07",
+          "durasi": "24 min 30 detik",
+          "nilai": "92,00"
+        },
+        {
+          "namaDepan": "MUHAMMAD SYA'RANI",
+          "namaBelakang": "",
+          "alamatSurel": "0079909063@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  10:58",
+          "durasi": "17 min 44 detik",
+          "nilai": "36,00"
+        },
+        {
+          "namaDepan": "MUTIA RAHMANA SARI",
+          "namaBelakang": "",
+          "alamatSurel": "0097640251@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:43",
+          "selesai": "8 Desember 2026  10:58",
+          "durasi": "15 min 17 detik",
+          "nilai": "84,00"
+        },
+        {
+          "namaDepan": "NI LUH ANITA PRASETIA DEWI",
+          "namaBelakang": "",
+          "alamatSurel": "0079066636@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  10:51",
+          "durasi": "9 min 47 detik",
+          "nilai": "60,00"
+        },
+        {
+          "namaDepan": "NURHASANAH",
+          "namaBelakang": "",
+          "alamatSurel": "0098443188@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  10:53",
+          "durasi": "11 min 58 detik",
+          "nilai": "56,00"
+        },
+        {
+          "namaDepan": "PUTI ASTUTI HANDAYANI",
+          "namaBelakang": "",
+          "alamatSurel": "0093141169@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:40",
+          "selesai": "8 Desember 2026  11:31",
+          "durasi": "50 min 8 detik",
+          "nilai": "64,00"
+        },
+        {
+          "namaDepan": "RAHMAH",
+          "namaBelakang": "",
+          "alamatSurel": "0065482339@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:44",
+          "selesai": "8 Desember 2026  10:56",
+          "durasi": "12 min 7 detik",
+          "nilai": "48,00"
+        },
+        {
+          "namaDepan": "RAHMI",
+          "namaBelakang": "",
+          "alamatSurel": "0096626548@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  10:54",
+          "durasi": "13 min",
+          "nilai": "80,00"
+        },
+        {
+          "namaDepan": "SULIS",
+          "namaBelakang": "",
+          "alamatSurel": "0089500196@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  10:56",
+          "durasi": "14 min 48 detik",
+          "nilai": "68,00"
+        },
+        {
+          "namaDepan": "ZULFA ZAHIYA RAHMAH",
+          "namaBelakang": "",
+          "alamatSurel": "3096417860@gmail.com",
+          "status": "Selesai mengerjakan",
+          "dimulai": "8 Desember 2026  10:41",
+          "selesai": "8 Desember 2026  10:58",
+          "durasi": "17 min 17 detik",
+          "nilai": "76,00"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <!-- Canvas animasi konfeti & kilau partikel untuk Top 3 -->
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- Notifikasi Toast (pengganti alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Banner Informasi Mode Data Contoh (otomatis hilang saat data asli tertempel) -->
+  <div id="demo-banner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs sm:text-sm">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-center sm:text-left">
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-200 text-amber-900 font-bold shrink-0">!</span>
+        <span>
+          <strong>Mode Data Contoh:</strong> Klik tombol <strong>"Muat Excel (Guru)"</strong> untuk memasukkan 4 file Excel asli Anda &amp; mengunduh versi HTML siap bagikan.
+        </span>
+      </div>
+      <button id="banner-open-importer" type="button" class="shrink-0 px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition text-xs cursor-pointer">
+        Muat 4 File Excel
+      </button>
+    </div>
+  </div>
+
+  <!-- Navbar / Header -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Klik logo 5x secara cepat untuk membuka Mode Guru secara tersembunyi -->
+        <div
+          id="brand-logo"
+          class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0 select-none"
+          title="SMAN 3 Kuala Kapuas"
+        >
+          <!-- Ikon Akademik SVG -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="header-title" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">
+            Asesmen Sumatif Informatika dan KKA
+          </h1>
+          <p id="header-subtitle" class="text-xs text-slate-500 truncate">
+            Informatika &amp; KKA • Tahun Ajaran 2026/2027
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Tombol Toggle Suara Efek Juara -->
+        <button
+          id="btn-toggle-sound"
+          type="button"
+          title="Aktifkan / Matikan Efek Suara Juara"
+          class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition cursor-pointer"
+          aria-label="Toggle suara"
+        >
+          <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="icon-sound-off" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- Tombol Mode Guru (otomatis tersembunyi pada mode siswa) -->
+        <button
+          id="btn-open-importer"
+          type="button"
+          class="hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden sm:inline">Muat Excel (Guru)</span>
+          <span class="sm:hidden">Excel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama (terpusat rapi saat halaman awal hanya menampilkan input pengumuman) -->
+  <main id="main-container" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center gap-8">
+
+    <!-- Bagian Hero & Input Pengumuman NISN -->
+    <section class="relative rounded-3xl bg-gradient-to-br from-indigo-950 via-indigo-900 to-violet-900 text-white p-6 sm:p-12 shadow-xl overflow-hidden">
+      <!-- Dekorasi latar belakang -->
+      <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-violet-500/20 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-indigo-400/20 blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-2xl mx-auto text-center space-y-5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-indigo-100 backdrop-blur-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="dataset-badge">Selamat Datang</span>
+        </div>
+
+        <h3 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+          Hasil Asesmen Informatika dan KKA <br/>Semester Ganjil 2026/2027
+        </h3>
+        <p class="text-sm sm:text-base text-indigo-100/90 leading-relaxed">
+          Masukkan <strong>NISN</strong> Anda <br/>untuk melihat rekam jejak pengerjaan, nilai, serta peringkat nilai kelas Anda.
+        </p>
+
+        <!-- Form Input NISN -->
+        <form id="nisn-search-form" class="mt-4 flex flex-col sm:flex-row gap-3 max-w-xl mx-auto" novalidate>
+          <div class="relative flex-1">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <input
+              id="nisn-input"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="NISN Anda (contoh: 3110685805)"
+              class="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white text-slate-900 placeholder-slate-400 font-semibold text-base shadow-lg focus:outline-none focus:ring-4 focus:ring-amber-400/50 transition"
+            />
+            <button
+              id="btn-clear-input"
+              type="button"
+              class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+              aria-label="Hapus input"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <button
+            type="submit"
+            class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-[0.98] text-slate-950 font-extrabold text-base shadow-lg shadow-orange-950/30 transition cursor-pointer shrink-0"
+          >
+            Lihat Pengumuman
+          </button>
+        </form>
+
+        <!-- Tombol Cepat Uji Coba (hanya muncul bila mode demo aktif) -->
+        <div id="quick-demo-chips" class="hidden pt-2 flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span class="text-indigo-200/80 mr-1">Coba cepat:</span>
+          <button type="button" data-demo-nisn="0108880441" class="px-3 py-1.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 font-semibold transition cursor-pointer">
+            🥇 0108880441 (Emas)
+          </button>
+          <button type="button" data-demo-nisn="3110685805" class="px-3 py-1.5 rounded-full bg-slate-200/20 hover:bg-slate-200/30 border border-slate-300/40 text-slate-100 font-semibold transition cursor-pointer">
+            🥈 3110685805 (Perak)
+          </button>
+          <button type="button" data-demo-nisn="0119817445" class="px-3 py-1.5 rounded-full bg-orange-400/20 hover:bg-orange-400/30 border border-orange-300/40 text-orange-200 font-semibold transition cursor-pointer">
+            🥉 0119817445 (Perunggu)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Area Hasil Pencarian Rekam Jejak Siswa -->
+    <section id="result-section" class="hidden space-y-6" aria-live="polite"></section>
+
+    <!-- Ringkasan Statistik & Podium 3 Nilai Tertinggi per Kelas (DISEMBUNYIKAN pada halaman awal) -->
+    <section id="leaderboard-section" class="hidden space-y-4 animate-pop-in">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-900">Papan Kehormatan — 3 Nilai Tertinggi</h3>
+          <p class="text-sm text-slate-500">Apresiasi khusus peraih medali Emas, Perak, dan Perunggu di masing-masing kelas.</p>
+        </div>
+
+        <!-- Tab Filter Kelas -->
+        <div id="class-tabs" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Kartu Ringkasan Kelas Aktif -->
+      <div id="class-stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+      <!-- Podium Top 3 Kelas Aktif -->
+      <div id="podium-container" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end pt-2"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-slate-200 bg-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 text-center text-xs sm:text-sm font-medium text-slate-500">
+		<p>
+		  Created by 
+		  <a 
+		    href="https://www.farisasyarie.com" 
+		    target="_blank" 
+		    rel="noopener noreferrer" 
+		    class="font-bold text-slate-700 hover:text-indigo-700 hover:underline transition-colors"
+		  >
+		    Faris Asy'arie
+		  </a> 
+		  | <span class="font-semibold text-indigo-700">SMAN 3 Kuala Kapuas</span>
+		</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL MODE GURU: MUAT 4 FILE EXCEL & UNDUH HTML DENGAN DATA TERTEMPEL -->
+  <!-- ===================================================================== -->
+  <div id="importer-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-pop-in">
+      <!-- Header Modal -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Muat 4 File Excel &amp; Tempelkan ke HTML</h3>
+          <p class="text-xs text-slate-500">Pilih langsung file <code class="font-mono">.xlsx</code> Anda — semua diproses 100% di browser tanpa mengunggah ke server.</p>
+        </div>
+        <button id="btn-close-importer" type="button" class="p-2 rounded-xl hover:bg-slate-200 text-slate-500 transition cursor-pointer" aria-label="Tutup modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Isi Modal -->
+      <div class="p-6 overflow-y-auto space-y-5 flex-1">
+        <!-- Area Pilih File -->
+        <label
+          for="excel-file-input"
+          class="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed border-indigo-300 rounded-2xl bg-indigo-50/50 hover:bg-indigo-50 transition cursor-pointer text-center"
+        >
+          <svg class="w-10 h-10 text-indigo-500 mb-2" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span class="text-sm font-bold text-indigo-900">Klik untuk memilih hingga 4 file Excel (.xlsx / .csv) sekaligus</span>
+          <span class="text-xs text-slate-500 mt-1">Contoh: AsesmenSumatifX-1..., X-2..., XI-2..., XII-2...</span>
+          <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" multiple class="hidden" />
+        </label>
+
+        <!-- Pengaturan Tambahan -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cfg-kkm" class="block text-xs font-semibold text-slate-700 mb-1">Nilai KKM / Batas Tuntas</label>
+            <input id="cfg-kkm" type="number" min="0" max="100" value="75" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="flex items-end">
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50 w-full cursor-pointer">
+              <input id="cfg-hide-teacher" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+              <span class="text-xs font-medium text-slate-700">Sembunyikan tombol "Muat Excel" pada HTML yang diunduh</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Daftar Pratinjau File yang Terbaca -->
+        <div id="import-preview-wrapper" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-800">Hasil Pembacaan File Excel:</h4>
+            <button id="btn-reset-import" type="button" class="text-xs text-rose-600 hover:underline font-semibold cursor-pointer">Bersihkan</button>
+          </div>
+          <div id="import-preview-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Footer Aksi Modal -->
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
+        <button
+          id="btn-apply-imported"
+          type="button"
+          disabled
+          class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold transition cursor-pointer"
+        >
+          Terapkan &amp; Uji Sekarang
+        </button>
+        <button
+          id="btn-download-html"
+          type="button"
+          disabled
+          class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Unduh HTML Siap Bagikan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIKA JAVASCRIPT: PENGOLAHAN DATA, RANKING, ANIMASI & EKSPOR HTML    -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. STATE GLOBAL APLIKASI
+       * ------------------------------------------------------------------- */
+      let rawDataset = null;
+      let processedData = null;
+      let activeClassId = null;
+      let soundEnabled = true;
+      let stagedClasses = []; // Menyimpan hasil parsing Excel di modal guru
+      let isLeaderboardVisible = false; // Disembunyikan pada halaman awal
+
+      /* -------------------------------------------------------------------
+       * 2. FUNGSI UTILITAS PEMROSESAN DATA EXCEL
+       * ------------------------------------------------------------------- */
+
+      /**
+       * Mengekstrak NISN dari kolom Alamat surel dengan membuang "@gmail.com"
+       * Contoh: "3110685805@gmail.com" -> "3110685805"
+       */
+      function extractNISN(email) {
+        if (!email) return '';
+        return String(email)
+          .trim()
+          .replace(/@gmail\.com$/i, '')
+          .trim();
+      }
+
+      /**
+       * Mengonversi string nilai format Indonesia ("87,50") atau angka menjadi Number
+       */
+      function parseScore(value) {
+        if (value === null || value === undefined || value === '' || value === '-') return null;
+        if (typeof value === 'number') return Number.isFinite(value) ? Number(value.toFixed(2)) : null;
+        const normalized = String(value).trim().replace(',', '.');
+        const parsed = parseFloat(normalized);
+        return Number.isFinite(parsed) ? Number(parsed.toFixed(2)) : null;
+      }
+
+      /**
+       * Memformat angka nilai ke format Indonesia (contoh: 97.5 -> "97,50")
+       */
+      function formatScore(num) {
+        if (num === null || num === undefined || Number.isNaN(num)) return '-';
+        return Number(num).toFixed(2).replace('.', ',');
+      }
+
+      /**
+       * Mengubah string durasi bahasa Indonesia ("1 jam 7 menit", "28 min 14 detik")
+       * menjadi total detik untuk keperluan pemecah seri (tie-breaker) peringkat
+       */
+      function parseDurationToSeconds(durationStr) {
+        if (!durationStr) return Number.MAX_SAFE_INTEGER;
+        const text = String(durationStr).toLowerCase();
+        let totalSeconds = 0;
+
+        const jamMatch = text.match(/(\d+)\s*jam/);
+        const minMatch = text.match(/(\d+)\s*(?:min|menit)/);
+        const detMatch = text.match(/(\d+)\s*(?:detik|det|sec)/);
+
+        if (jamMatch) totalSeconds += parseInt(jamMatch[1], 10) * 3600;
+        if (minMatch) totalSeconds += parseInt(minMatch[1], 10) * 60;
+        if (detMatch) totalSeconds += parseInt(detMatch[1], 10);
+
+        return totalSeconds > 0 ? totalSeconds : Number.MAX_SAFE_INTEGER;
+      }
+
+      /**
+       * Menghindari injeksi HTML saat merender data string dari Excel
+       */
+      function escapeHTML(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /**
+       * Menggabungkan nama depan & nama belakang dengan rapi
+       */
+      function buildFullName(namaDepan, namaBelakang, nisn) {
+        const d = String(namaDepan || '').trim();
+        const b = String(namaBelakang || '').trim();
+
+        if (d === nisn && b) return b;
+        if (b === nisn && d) return d;
+        if (d && b) return `${d} ${b}`;
+        return d || b || `Siswa (${nisn})`;
+      }
+
+      /**
+       * Menentukan predikat nilai
+       */
+      function getPredicate(score, kkm) {
+        if (score === null) return { grade: '-', label: 'Belum Dinilai', colorClass: 'bg-slate-100 text-slate-600' };
+        if (score >= 92) return { grade: 'A', label: 'Sangat Baik', colorClass: 'bg-emerald-100 text-emerald-800' };
+        if (score >= 83) return { grade: 'B', label: 'Baik', colorClass: 'bg-sky-100 text-sky-800' };
+        if (score >= kkm) return { grade: 'C', label: 'Tuntas', colorClass: 'bg-amber-100 text-amber-800' };
+        return { grade: 'D', label: 'Perlu Remedial', colorClass: 'bg-rose-100 text-rose-800' };
+      }
+
+      /* -------------------------------------------------------------------
+       * 3. MESIN PENGOLAH DATASET (4 KELAS & PERINGKAT TOP 3)
+       * ------------------------------------------------------------------- */
+
+      function processRawDataset(dataset) {
+        const kkm = Number(dataset?.config?.kkm) || 75;
+        const classesResult = [];
+        const nisnIndex = new Map();
+
+        for (const cls of dataset.classes || []) {
+          const studentMap = new Map();
+
+          for (const row of cls.rows || []) {
+            const email = String(row.alamatSurel || '').trim();
+            if (!email || !email.includes('@')) continue;
+
+            const nisn = extractNISN(email);
+            if (!nisn) continue;
+
+            const numericScore = parseScore(row.nilai);
+            const attempt = {
+              status: row.status || 'Selesai',
+              dimulai: row.dimulai || '-',
+              selesai: row.selesai || '-',
+              durasi: row.durasi || '-',
+              durasiDetik: parseDurationToSeconds(row.durasi),
+              nilaiRaw: row.nilai !== undefined ? String(row.nilai) : '-',
+              nilai: numericScore
+            };
+
+            if (!studentMap.has(nisn)) {
+              studentMap.set(nisn, {
+                nisn,
+                fullName: buildFullName(row.namaDepan, row.namaBelakang, nisn),
+                alamatSurel: email,
+                classId: cls.id,
+                className: cls.name,
+                subject: cls.subject || 'Informatika',
+                sourceFile: cls.sourceFile || '',
+                attempts: [attempt]
+              });
+            } else {
+              const existing = studentMap.get(nisn);
+              existing.attempts.push(attempt);
+              if (existing.fullName.startsWith('Siswa (')) {
+                existing.fullName = buildFullName(row.namaDepan, row.namaBelakang, nisn);
+              }
+            }
+          }
+
+          // Hitung ringkasan terbaik tiap siswa di kelas ini
+          const students = Array.from(studentMap.values()).map((student) => {
+            const validScores = student.attempts.filter((a) => a.nilai !== null);
+            let bestAttempt = student.attempts[student.attempts.length - 1];
+
+            for (const att of validScores) {
+              if (
+                bestAttempt.nilai === null ||
+                att.nilai > bestAttempt.nilai ||
+                (att.nilai === bestAttempt.nilai && att.durasiDetik < bestAttempt.durasiDetik)
+              ) {
+                bestAttempt = att;
+              }
+            }
+
+            const firstAttempt = student.attempts[0];
+            const bestScore = bestAttempt ? bestAttempt.nilai : null;
+            const improvement =
+              student.attempts.length > 1 && firstAttempt.nilai !== null && bestScore !== null
+                ? Number((bestScore - firstAttempt.nilai).toFixed(2))
+                : 0;
+
+            return {
+              ...student,
+              bestScore,
+              bestDurationSeconds: bestAttempt ? bestAttempt.durasiDetik : Number.MAX_SAFE_INTEGER,
+              bestDurationText: bestAttempt ? bestAttempt.durasi : '-',
+              latestAttempt: student.attempts[student.attempts.length - 1],
+              attemptCount: student.attempts.length,
+              improvement,
+              predicate: getPredicate(bestScore, kkm),
+              rank: 0,
+              medal: null
+            };
+          });
+
+          // Urutkan siswa: nilai terbaik tertinggi -> durasi tercepat -> abjad nama
+          students.sort((a, b) => {
+            const scoreA = a.bestScore ?? -1;
+            const scoreB = b.bestScore ?? -1;
+            if (scoreB !== scoreA) return scoreB - scoreA;
+            if (a.bestDurationSeconds !== b.bestDurationSeconds) {
+              return a.bestDurationSeconds - b.bestDurationSeconds;
+            }
+            return a.fullName.localeCompare(b.fullName, 'id');
+          });
+
+          // Tetapkan peringkat & medali khusus 3 orang nilai tertinggi di kelas
+          students.forEach((student, idx) => {
+            student.rank = idx + 1;
+            if (student.bestScore !== null) {
+              if (idx === 0) student.medal = 'gold';
+              else if (idx === 1) student.medal = 'silver';
+              else if (idx === 2) student.medal = 'bronze';
+            }
+
+            if (!nisnIndex.has(student.nisn)) {
+              nisnIndex.set(student.nisn, []);
+            }
+            nisnIndex.get(student.nisn).push(student);
+          });
+
+          const scoredStudents = students.filter((s) => s.bestScore !== null);
+          const avgScore = scoredStudents.length
+            ? scoredStudents.reduce((acc, s) => acc + s.bestScore, 0) / scoredStudents.length
+            : 0;
+          const highestScore = scoredStudents.length ? scoredStudents[0].bestScore : 0;
+          const passedCount = scoredStudents.filter((s) => s.bestScore >= kkm).length;
+
+          classesResult.push({
+            id: cls.id,
+            name: cls.name,
+            subject: cls.subject || 'Informatika',
+            sourceFile: cls.sourceFile || '',
+            students,
+            top3: students.slice(0, 3),
+            stats: {
+              studentCount: students.length,
+              totalAttempts: students.reduce((acc, s) => acc + s.attemptCount, 0),
+              averageScore: Number(avgScore.toFixed(2)),
+              highestScore,
+              passedCount,
+              passRate: scoredStudents.length ? Math.round((passedCount / scoredStudents.length) * 100) : 0
+            }
+          });
+        }
+
+        return {
+          config: {
+            ...dataset.config,
+            kkm
+          },
+          classes: classesResult,
+          nisnIndex
+        };
+      }
+
+      /* -------------------------------------------------------------------
+       * 4. EFEK PERAYAAN: KONFETI PARTIKEL & AUDIO CHIME (EMAS/PERAK/PERUNGGU)
+       * ------------------------------------------------------------------- */
+
+      const celebrationCanvas = document.getElementById('celebration-canvas');
+      const ctx = celebrationCanvas.getContext('2d');
+      let particles = [];
+      let animationFrameId = null;
+
+      function resizeCanvas() {
+        celebrationCanvas.width = window.innerWidth;
+        celebrationCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function launchCelebration(medalType) {
+        const palettes = {
+          gold: ['#FFD700', '#FBBF24', '#F59E0B', '#FEF08A', '#FFFFFF', '#D97706'],
+          silver: ['#F8FAFC', '#E2E8F0', '#CBD5E1', '#94A3B8', '#FFFFFF', '#38BDF8'],
+          bronze: ['#FDBA74', '#FB923C', '#EA580C', '#CD7F32', '#FED7AA', '#9A3412']
+        };
+
+        const colors = palettes[medalType] || palettes.gold;
+        const count = medalType === 'gold' ? 130 : medalType === 'silver' ? 105 : 85;
+
+        particles = [];
+        const originX = celebrationCanvas.width / 2;
+        const originY = Math.min(celebrationCanvas.height * 0.35, 300);
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3 + Math.random() * 11;
+          particles.push({
+            x: originX + (Math.random() - 0.5) * 140,
+            y: originY + (Math.random() - 0.5) * 60,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (4 + Math.random() * 5),
+            size: 5 + Math.random() * 7,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            shape: Math.random() > 0.35 ? 'rect' : 'star',
+            rotation: Math.random() * Math.PI * 2,
+            rotationSpeed: (Math.random() - 0.5) * 0.25,
+            gravity: 0.16 + Math.random() * 0.08,
+            drag: 0.985,
+            opacity: 1,
+            fade: 0.006 + Math.random() * 0.006
+          });
+        }
+
+        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+        animateParticles();
+        playMedalFanfare(medalType);
+      }
+
+      function drawStar(c, x, y, spikes, outerRadius, innerRadius) {
+        let rot = (Math.PI / 2) * 3;
+        const step = Math.PI / spikes;
+        c.beginPath();
+        c.moveTo(x, y - outerRadius);
+        for (let i = 0; i < spikes; i++) {
+          c.lineTo(x + Math.cos(rot) * outerRadius, y + Math.sin(rot) * outerRadius);
+          rot += step;
+          c.lineTo(x + Math.cos(rot) * innerRadius, y + Math.sin(rot) * innerRadius);
+          rot += step;
+        }
+        c.closePath();
+        c.fill();
+      }
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, celebrationCanvas.width, celebrationCanvas.height);
+        let activeCount = 0;
+
+        for (const p of particles) {
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rotation += p.rotationSpeed;
+          p.opacity -= p.fade;
+
+          if (p.opacity > 0.02 && p.y < celebrationCanvas.height + 30) {
+            activeCount++;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.opacity);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rotation);
+            ctx.fillStyle = p.color;
+
+            if (p.shape === 'star') {
+              drawStar(ctx, 0, 0, 5, p.size * 0.85, p.size * 0.4);
+            } else {
+              ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+            }
+            ctx.restore();
+          }
+        }
+
+        if (activeCount > 0) {
+          animationFrameId = requestAnimationFrame(animateParticles);
+        } else {
+          ctx.clearRect(0, 0, celebrationCanvas.width, celebrationCanvas.height);
+          animationFrameId = null;
+        }
+      }
+
+      function playMedalFanfare(medalType) {
+        if (!soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const audioCtx = new AudioCtx();
+          const now = audioCtx.currentTime;
+
+          const notesByMedal = {
+            gold: [523.25, 659.25, 783.99, 1046.5],
+            silver: [440.0, 554.37, 659.25, 880.0],
+            bronze: [392.0, 493.88, 587.33, 783.99]
+          };
+          const notes = notesByMedal[medalType] || notesByMedal.gold;
+
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+            gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.11 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.42);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.45);
+          });
+        } catch (err) {
+          // Abaikan jika browser membatasi AudioContext
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. NOTIFIKASI TOAST (PENGGANTI ALERT)
+       * ------------------------------------------------------------------- */
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const styles = {
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          error: 'bg-rose-600 text-white border-rose-500',
+          warning: 'bg-amber-500 text-slate-950 border-amber-400',
+          info: 'bg-slate-900 text-white border-slate-700'
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-sm font-semibold flex items-center justify-between gap-3 animate-pop-in ${styles[type] || styles.info}`;
+        toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-8px)';
+          setTimeout(() => toast.remove(), 320);
+        }, 3600);
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. KONTROL TAMPILAN HALAMAN AWAL VS HASIL PENCARIAN
+       * ------------------------------------------------------------------- */
+
+      /**
+       * Mengatur apakah Papan Kehormatan (3 pemenang tiap kelas) ditampilkan atau disembunyikan
+       */
+      function setLeaderboardVisibility(show) {
+        isLeaderboardVisible = Boolean(show);
+        const leaderboardSection = document.getElementById('leaderboard-section');
+        if (isLeaderboardVisible) {
+          renderClassTabsAndPodium();
+          leaderboardSection.classList.remove('hidden');
+        } else {
+          leaderboardSection.classList.add('hidden');
+        }
+      }
+
+      /**
+       * Mengembalikan tampilan ke halaman awal (hanya input pengumuman saja)
+       */
+      function resetToHomeView() {
+        const mainContainer = document.getElementById('main-container');
+        const resultSection = document.getElementById('result-section');
+
+        resultSection.classList.add('hidden');
+        resultSection.innerHTML = '';
+        setLeaderboardVisibility(false);
+
+        mainContainer.classList.add('justify-center');
+        mainContainer.classList.remove('justify-start');
+      }
+
+      /* -------------------------------------------------------------------
+       * 7. RENDER ANTARMUKA: HASIL PENCARIAN REKAM JEJAK SISWA
+       * ------------------------------------------------------------------- */
+
+      function getMedalVisualConfig(medal) {
+        if (medal === 'gold') {
+          return {
+            title: 'PERAIH MEDALI EMAS — PERINGKAT 1',
+            subtitle: 'Luar biasa! Anda meraih nilai tertinggi ke-1 di kelas Anda.',
+            badgeLabel: 'JUARA 1 • EMAS',
+            themeClass: 'theme-gold',
+            accentText: 'text-amber-200',
+            pillBg: 'bg-amber-300 text-amber-950',
+            trophyColor: '#FDE047',
+            strokeColor: '#92400E',
+            emoji: '🥇'
+          };
+        }
+        if (medal === 'silver') {
+          return {
+            title: 'PERAIH MEDALI PERAK — PERINGKAT 2',
+            subtitle: 'Hebat sekali! Anda meraih nilai tertinggi ke-2 di kelas Anda.',
+            badgeLabel: 'JUARA 2 • PERAK',
+            themeClass: 'theme-silver',
+            accentText: 'text-slate-200',
+            pillBg: 'bg-slate-100 text-slate-900',
+            trophyColor: '#F1F5F9',
+            strokeColor: '#334155',
+            emoji: '🥈'
+          };
+        }
+        if (medal === 'bronze') {
+          return {
+            title: 'PERAIH MEDALI PERUNGGU — PERINGKAT 3',
+            subtitle: 'Keren! Anda meraih nilai tertinggi ke-3 di kelas Anda.',
+            badgeLabel: 'JUARA 3 • PERUNGGU',
+            themeClass: 'theme-bronze',
+            accentText: 'text-orange-200',
+            pillBg: 'bg-orange-200 text-orange-950',
+            trophyColor: '#FDBA74',
+            strokeColor: '#7C2D12',
+            emoji: '🥉'
+          };
+        }
+        return null;
+      }
+
+      function renderMedalBanner(student) {
+        const cfg = getMedalVisualConfig(student.medal);
+        if (!cfg) return '';
+
+        return `
+          <div class="medal-card ${cfg.themeClass} rounded-3xl p-6 sm:p-7 text-white relative">
+            <svg class="w-5 h-5 ${cfg.accentText} absolute top-4 right-6 animate-twinkle" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+            <svg class="w-4 h-4 ${cfg.accentText} absolute bottom-5 right-14 animate-twinkle" style="animation-delay: 0.8s" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+
+            <div class="relative z-10 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+              <div class="w-20 h-20 rounded-2xl bg-black/20 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0 animate-float-trophy shadow-lg">
+                <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+                  <path d="M18 12H46V24C46 31.732 39.732 38 32 38C24.268 38 18 31.732 18 24V12Z" fill="${cfg.trophyColor}" stroke="${cfg.strokeColor}" stroke-width="2.5"/>
+                  <path d="M18 16H10C10 23 13 28 18.5 29" stroke="${cfg.trophyColor}" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M46 16H54C54 23 51 28 45.5 29" stroke="${cfg.trophyColor}" stroke-width="4" stroke-linecap="round"/>
+                  <rect x="28" y="38" width="8" height="10" fill="${cfg.trophyColor}" stroke="${cfg.strokeColor}" stroke-width="2"/>
+                  <rect x="20" y="48" width="24" height="6" rx="3" fill="${cfg.trophyColor}" stroke="${cfg.strokeColor}" stroke-width="2"/>
+                  <text x="32" y="29" text-anchor="middle" font-size="14" font-weight="900" fill="${cfg.strokeColor}">${student.rank}</text>
+                </svg>
+              </div>
+
+              <div class="space-y-1.5 flex-1">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-black tracking-wider ${cfg.pillBg} shadow-sm">
+                  ${cfg.emoji} ${cfg.badgeLabel}
+                </span>
+                <h3 class="text-xl sm:text-2xl font-black tracking-tight">${cfg.title}</h3>
+                <p class="text-sm ${cfg.accentText} font-medium">${cfg.subtitle}</p>
+              </div>
+
+              <button
+                type="button"
+                data-replay-medal="${student.medal}"
+                class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 border border-white/30 text-white text-xs font-bold backdrop-blur-sm transition cursor-pointer shrink-0"
+              >
+                ✨ Ulangi Animasi
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderStudentRecord(records, searchedNisn) {
+        const mainContainer = document.getElementById('main-container');
+        const resultSection = document.getElementById('result-section');
+
+        mainContainer.classList.remove('justify-center');
+        mainContainer.classList.add('justify-start');
+        resultSection.classList.remove('hidden');
+
+        if (!records || records.length === 0) {
+          // Tetap sembunyikan papan pemenang bila NISN tidak valid
+          setLeaderboardVisibility(false);
+          resultSection.innerHTML = `
+            <div class="rounded-3xl bg-white border border-rose-200 p-8 text-center shadow-sm animate-pop-in space-y-3">
+              <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-900">NISN Tidak Ditemukan</h3>
+              <p class="text-sm text-slate-500 max-w-md mx-auto">
+                Data untuk NISN <span class="font-mono font-bold text-slate-800">${escapeHTML(searchedNisn)}</span> Tidak ditemukan </code>.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        // Cek apakah salah satu rekaman siswa meraih medali Top 3 untuk memicu animasi
+        let highestMedal = null;
+        for (const rec of records) {
+          if (rec.medal === 'gold') { highestMedal = 'gold'; break; }
+          if (rec.medal === 'silver' && highestMedal !== 'gold') highestMedal = 'silver';
+          if (rec.medal === 'bronze' && !highestMedal) highestMedal = 'bronze';
+        }
+
+        const kkm = processedData.config.kkm;
+
+        const cardsHtml = records.map((student) => {
+          const classObj = processedData.classes.find((c) => c.id === student.classId);
+          const classAvg = classObj ? classObj.stats.averageScore : 0;
+          const totalInClass = classObj ? classObj.stats.studentCount : 0;
+          const diffFromAvg = student.bestScore !== null ? Number((student.bestScore - classAvg).toFixed(2)) : 0;
+          const progressPct = student.bestScore !== null ? Math.min(100, Math.max(0, student.bestScore)) : 0;
+
+          const attemptsRowsHtml = student.attempts.map((att, idx) => {
+            const isBest = att.nilai !== null && att.nilai === student.bestScore && att.durasiDetik === student.bestDurationSeconds;
+            const pred = getPredicate(att.nilai, kkm);
+
+            return `
+              <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/80 transition">
+                <td class="py-3.5 px-4 font-bold text-slate-700 whitespace-nowrap">
+                  Percobaan #${idx + 1}
+                  ${isBest ? '<span class="ml-1.5 inline-block px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-extrabold uppercase">Terbaik</span>' : ''}
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    ${escapeHTML(att.status)}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${escapeHTML(att.dimulai)}</td>
+                <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${escapeHTML(att.selesai)}</td>
+                <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap font-medium">${escapeHTML(att.durasi)}</td>
+                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                  <span class="font-black text-base text-slate-900">${formatScore(att.nilai)}</span>
+                  <span class="ml-1.5 px-2 py-0.5 rounded-md text-xs font-bold ${pred.colorClass}">${pred.grade}</span>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          return `
+            <div class="space-y-4 animate-pop-in">
+              ${renderMedalBanner(student)}
+
+              <!-- Kartu Identitas & Ringkasan Nilai -->
+              <div class="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-6 sm:p-7 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                  <div class="flex items-start gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white font-black text-xl flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
+                      ${escapeHTML(student.fullName.charAt(0).toUpperCase())}
+                    </div>
+                    <div class="space-y-1 min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">${escapeHTML(student.className)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">${escapeHTML(student.subject)}</span>
+                      </div>
+                      <h3 class="text-xl sm:text-2xl font-black text-slate-900 break-words">${escapeHTML(student.fullName)}</h3>
+                      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-500">
+                        <span>NISN: <strong class="font-mono text-slate-800">${escapeHTML(student.nisn)}</strong></span>
+                        <span class="hidden sm:inline text-slate-300">•</span>
+                        <span class="truncate">Surel: <span class="font-mono text-slate-600">${escapeHTML(student.alamatSurel)}</span></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Kotak Nilai Akhir -->
+                  <div class="flex items-center gap-4 bg-slate-50 border border-slate-200/80 rounded-2xl p-4 sm:px-6 shrink-0">
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Nilai Terbaik</p>
+                      <div class="flex items-baseline gap-1.5">
+                        <span class="text-3xl sm:text-4xl font-black text-indigo-700">${formatScore(student.bestScore)}</span>
+                        <span class="text-xs font-bold text-slate-400">/ 100</span>
+                      </div>
+                    </div>
+                    <div class="h-10 w-px bg-slate-200"></div>
+                    <div class="text-right">
+                      <span class="inline-block px-3 py-1 rounded-xl text-xs font-extrabold ${student.predicate.colorClass}">
+                        Predikat ${student.predicate.grade}
+                      </span>
+                      <p class="text-xs text-slate-500 mt-1 font-medium">${student.predicate.label}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Baris Metrik Ringkas -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 bg-slate-50/40">
+                  <div class="p-4 sm:p-5">
+                    <p class="text-xs font-medium text-slate-500">Peringkat di Kelas</p>
+                    <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
+                      #${student.rank} <span class="text-xs font-semibold text-slate-400">dari ${totalInClass} siswa</span>
+                    </p>
+                  </div>
+                  <div class="p-4 sm:p-5">
+                    <p class="text-xs font-medium text-slate-500">Selisih vs Rata-rata Kelas</p>
+                    <p class="text-lg sm:text-xl font-extrabold mt-0.5 ${diffFromAvg >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                      ${diffFromAvg >= 0 ? '+' : ''}${formatScore(diffFromAvg)}
+                      <span class="text-xs font-medium text-slate-400">(Avg ${formatScore(classAvg)})</span>
+                    </p>
+                  </div>
+                  <div class="p-4 sm:p-5">
+                    <p class="text-xs font-medium text-slate-500">Total Percobaan</p>
+                    <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
+                      ${student.attemptCount}x
+                      ${student.improvement > 0 ? `<span class="text-xs font-bold text-emerald-600">(+${formatScore(student.improvement)})</span>` : ''}
+                    </p>
+                  </div>
+                  <div class="p-4 sm:p-5">
+                    <p class="text-xs font-medium text-slate-500">Durasi Nilai Terbaik</p>
+                    <p class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5 truncate">${escapeHTML(student.bestDurationText)}</p>
+                  </div>
+                </div>
+
+                <!-- Progress Bar Capaian Nilai -->
+                <div class="px-6 py-4 border-t border-slate-100">
+                  <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                    <span>Capaian Nilai terhadap Skala 100 (KKM: ${kkm})</span>
+                    <span>${Math.round(progressPct)}%</span>
+                  </div>
+                  <div class="relative w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      class="h-full rounded-full transition-all duration-700 ${student.bestScore >= kkm ? 'bg-gradient-to-r from-indigo-500 to-emerald-500' : 'bg-gradient-to-r from-amber-500 to-rose-500'}"
+                      style="width: ${progressPct}%"
+                    ></div>
+                    <div class="absolute top-0 bottom-0 w-0.5 bg-slate-900/50" style="left: ${kkm}%" title="KKM ${kkm}"></div>
+                  </div>
+                </div>
+
+                <!-- Tabel Riwayat / Rekam Jejak Pengerjaan -->
+                <div class="border-t border-slate-200">
+                  <div class="px-6 py-3.5 bg-slate-50 flex items-center justify-between">
+                    <h4 class="text-sm font-extrabold text-slate-800">Detail Rekam Jejak Pengerjaan Asesmen</h4>
+                    <span class="text-xs text-slate-500">${student.attemptCount} rekaman</span>
+                  </div>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                      <thead class="bg-white border-b border-slate-200 text-slate-500 uppercase text-[11px] tracking-wider">
+                        <tr>
+                          <th class="py-3 px-4 font-bold">Sesi</th>
+                          <th class="py-3 px-4 font-bold">Status</th>
+                          <th class="py-3 px-4 font-bold">Dimulai</th>
+                          <th class="py-3 px-4 font-bold">Selesai</th>
+                          <th class="py-3 px-4 font-bold">Durasi</th>
+                          <th class="py-3 px-4 font-bold text-right">Nilai</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${attemptsRowsHtml}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Tombol opsional di bawah hasil pencarian untuk membuka/menutup Papan Kehormatan 3 Besar
+        const actionBarHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button
+              id="btn-toggle-leaderboard"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-slate-700 hover:text-indigo-700 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+            >
+              <span>🏆</span>
+              <span id="btn-toggle-leaderboard-label">${isLeaderboardVisible ? 'Sembunyikan 3 Nilai Tertinggi Kelas' : 'Lihat 3 Nilai Tertinggi per Kelas'}</span>
+            </button>
+            <button
+              id="btn-reset-search"
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition cursor-pointer"
+            >
+              ← Kembali ke Pencarian Awal
+            </button>
+          </div>
+        `;
+
+        resultSection.innerHTML = cardsHtml + actionBarHtml;
+
+        // Sinkronkan kelas aktif dengan kelas siswa (tetap disembunyikan kecuali siswa klik tombol Lihat)
+        if (records[0] && records[0].classId) {
+          activeClassId = records[0].classId;
+          if (isLeaderboardVisible) {
+            renderClassTabsAndPodium();
+          }
+        }
+
+        // Event listener tombol "Ulangi Animasi"
+        resultSection.querySelectorAll('[data-replay-medal]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            launchCelebration(btn.getAttribute('data-replay-medal'));
+          });
+        });
+
+        // Event listener tombol tampilkan/sembunyikan Papan Kehormatan
+        const toggleLbBtn = document.getElementById('btn-toggle-leaderboard');
+        const toggleLbLabel = document.getElementById('btn-toggle-leaderboard-label');
+        if (toggleLbBtn) {
+          toggleLbBtn.addEventListener('click', () => {
+            setLeaderboardVisibility(!isLeaderboardVisible);
+            toggleLbLabel.textContent = isLeaderboardVisible
+              ? 'Sembunyikan 3 Nilai Tertinggi Kelas'
+              : 'Lihat 3 Nilai Tertinggi per Kelas';
+            if (isLeaderboardVisible) {
+              document.getElementById('leaderboard-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        }
+
+        // Event listener tombol kembali ke halaman awal
+        const resetBtn = document.getElementById('btn-reset-search');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            const input = document.getElementById('nisn-input');
+            input.value = '';
+            toggleClearButton();
+            resetToHomeView();
+            input.focus();
+          });
+        }
+
+        // Jalankan animasi Emas / Perak / Perunggu bila masuk 3 besar!
+        if (highestMedal) {
+          launchCelebration(highestMedal);
+        }
+
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      /* -------------------------------------------------------------------
+       * 8. RENDER TAB KELAS, STATISTIK & PODIUM 3 NILAI TERTINGGI
+       * ------------------------------------------------------------------- */
+
+      function renderClassTabsAndPodium() {
+        const tabsContainer = document.getElementById('class-tabs');
+        const statsGrid = document.getElementById('class-stats-grid');
+        const podiumContainer = document.getElementById('podium-container');
+
+        if (!processedData || processedData.classes.length === 0) {
+          tabsContainer.innerHTML = '';
+          statsGrid.innerHTML = '';
+          podiumContainer.innerHTML = '<p class="text-sm text-slate-500">Belum ada data kelas.</p>';
+          return;
+        }
+
+        if (!activeClassId || !processedData.classes.some((c) => c.id === activeClassId)) {
+          activeClassId = processedData.classes[0].id;
+        }
+
+        tabsContainer.innerHTML = processedData.classes.map((cls) => {
+          const isActive = cls.id === activeClassId;
+          return `
+            <button
+              type="button"
+              data-class-tab="${escapeHTML(cls.id)}"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+                isActive
+                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200'
+                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+              }"
+            >
+              ${escapeHTML(cls.name)}
+            </button>
+          `;
+        }).join('');
+
+        tabsContainer.querySelectorAll('[data-class-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeClassId = btn.getAttribute('data-class-tab');
+            renderClassTabsAndPodium();
+          });
+        });
+
+        const currentClass = processedData.classes.find((c) => c.id === activeClassId);
+        if (!currentClass) return;
+
+        statsGrid.innerHTML = `
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Jumlah Peserta</p>
+            <p class="text-2xl font-black text-slate-900 mt-1">${currentClass.stats.studentCount} <span class="text-xs font-semibold text-slate-400">siswa</span></p>
+          </div>
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Rata-rata Nilai Terbaik</p>
+            <p class="text-2xl font-black text-indigo-700 mt-1">${formatScore(currentClass.stats.averageScore)}</p>
+          </div>
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Nilai Tertinggi</p>
+            <p class="text-2xl font-black text-amber-600 mt-1">${formatScore(currentClass.stats.highestScore)}</p>
+          </div>
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Ketuntasan (≥ ${processedData.config.kkm})</p>
+            <p class="text-2xl font-black text-emerald-600 mt-1">${currentClass.stats.passRate}% <span class="text-xs font-semibold text-slate-400">(${currentClass.stats.passedCount}/${currentClass.stats.studentCount})</span></p>
+          </div>
+        `;
+
+        const top3 = currentClass.top3;
+        if (top3.length === 0) {
+          podiumContainer.innerHTML = '<div class="md:col-span-3 text-center py-8 text-sm text-slate-500 bg-white rounded-2xl border border-slate-200">Belum ada data nilai pada kelas ini.</div>';
+          return;
+        }
+
+        const podiumOrder = [
+          { student: top3[1], orderClass: 'md:order-1', minHeight: 'md:min-h-[210px]' },
+          { student: top3[0], orderClass: 'md:order-2', minHeight: 'md:min-h-[245px]' },
+          { student: top3[2], orderClass: 'md:order-3', minHeight: 'md:min-h-[195px]' }
+        ];
+
+        podiumContainer.innerHTML = podiumOrder.map(({ student, orderClass, minHeight }) => {
+          if (!student) return `<div class="${orderClass}"></div>`;
+          const cfg = getMedalVisualConfig(student.medal);
+
+          return `
+            <div
+              data-podium-nisn="${escapeHTML(student.nisn)}"
+              class="${orderClass} ${minHeight} medal-card ${cfg.themeClass} rounded-3xl p-5 text-white flex flex-col justify-between cursor-pointer transform hover:-translate-y-1 transition duration-300"
+              title="Klik untuk melihat detail rekam jejak ${escapeHTML(student.fullName)}"
+            >
+              <div class="flex items-center justify-between gap-2 relative z-10">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-black ${cfg.pillBg}">
+                  ${cfg.emoji} ${cfg.badgeLabel}
+                </span>
+                <span class="text-xs font-mono ${cfg.accentText} opacity-90">${escapeHTML(student.nisn)}</span>
+              </div>
+
+              <div class="my-4 relative z-10">
+                <h4 class="text-lg sm:text-xl font-black leading-snug break-words">${escapeHTML(student.fullName)}</h4>
+                <p class="text-xs ${cfg.accentText} mt-0.5">${escapeHTML(student.className)} • Durasi ${escapeHTML(student.bestDurationText)}</p>
+              </div>
+
+              <div class="flex items-end justify-between pt-3 border-t border-white/20 relative z-10">
+                <div>
+                  <span class="block text-[10px] uppercase tracking-wider ${cfg.accentText}">Nilai Terbaik</span>
+                  <span class="text-3xl font-black">${formatScore(student.bestScore)}</span>
+                </div>
+                <span class="text-xs font-bold underline decoration-white/50 underline-offset-4">Lihat Detail →</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        podiumContainer.querySelectorAll('[data-podium-nisn]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const nisn = card.getAttribute('data-podium-nisn');
+            const input = document.getElementById('nisn-input');
+            input.value = nisn;
+            toggleClearButton();
+            performSearch(nisn);
+          });
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 9. PENCARIAN NISN & INISIALISASI UI
+       * ------------------------------------------------------------------- */
+
+      function performSearch(rawQuery) {
+        const cleaned = extractNISN(rawQuery);
+        if (!cleaned) {
+          showToast('Silakan masukkan nomor NISN terlebih dahulu.', 'warning');
+          document.getElementById('nisn-input').focus();
+          return;
+        }
+
+        const records = processedData.nisnIndex.get(cleaned) || [];
+        renderStudentRecord(records, cleaned);
+      }
+
+      function toggleClearButton() {
+        const input = document.getElementById('nisn-input');
+        const clearBtn = document.getElementById('btn-clear-input');
+        clearBtn.classList.toggle('hidden', !input.value.trim());
+      }
+
+      function hydrateAppFromRawData(dataset) {
+        rawDataset = dataset;
+        processedData = processRawDataset(dataset);
+
+        const classNames = processedData.classes.map((c) => c.id).join(', ');
+        const totalStudents = processedData.classes.reduce((sum, c) => sum + c.stats.studentCount, 0);
+        document.getElementById('header-title').textContent = processedData.config.appTitle || 'Asesmen Sumatif Informatika dan KKA';
+        document.getElementById('header-subtitle').textContent = `Informatika & KKA • Tahun Ajaran ${processedData.config.academicYear || '2026/2027'}`;
+        document.getElementById('dataset-badge').textContent = `${processedData.classes.length} Kelas Terdaftar (${classNames}) • ${totalStudents} Siswa`;
+
+        const isDemo = Boolean(processedData.config.isDemoData);
+        document.getElementById('demo-banner').classList.toggle('hidden', !isDemo);
+        document.getElementById('quick-demo-chips').classList.toggle('hidden', !isDemo);
+
+        const hideTeacher = Boolean(processedData.config.hideTeacherButton);
+        document.getElementById('btn-open-importer').classList.toggle('hidden', hideTeacher);
+
+        activeClassId = processedData.classes[0]?.id || null;
+        // Pastikan pada halaman awal, pemenang tiap kelas disembunyikan
+        resetToHomeView();
+      }
+
+      /* -------------------------------------------------------------------
+       * 10. MODE GURU: PARSER 4 FILE EXCEL (.XLSX) & EKSPOR HTML MANDIRI
+       * ------------------------------------------------------------------- */
+
+      function detectClassMetaFromFilename(filename, fallbackIndex) {
+        const upper = filename.toUpperCase();
+        let id = `KELAS-${fallbackIndex + 1}`;
+        let subject = 'Informatika';
+
+        if (/XII[\s\-_]?2/.test(upper)) id = 'XII-2';
+        else if (/XII[\s\-_]?1/.test(upper)) id = 'XII-1';
+        else if (/XI[\s\-_]?2/.test(upper)) id = 'XI-2';
+        else if (/XI[\s\-_]?1/.test(upper)) id = 'XI-1';
+        else if (/X[\s\-_]?2/.test(upper)) id = 'X-2';
+        else if (/X[\s\-_]?1/.test(upper)) id = 'X-1';
+        else {
+          const genericMatch = upper.match(/(X{1,2}I{0,2}[\s\-_]?\d+)/);
+          if (genericMatch) id = genericMatch[1].replace(/[\s_]+/g, '-');
+        }
+
+        if (upper.includes('KKA')) subject = 'Informatika / KKA';
+        return { id, name: `Kelas ${id}`, subject };
+      }
+
+      function findColumnValue(rowObj, candidatePatterns) {
+        const keys = Object.keys(rowObj);
+        for (const pattern of candidatePatterns) {
+          const matchedKey = keys.find((k) => pattern.test(k.trim().toLowerCase()));
+          if (matchedKey !== undefined && rowObj[matchedKey] !== undefined) {
+            return rowObj[matchedKey];
+          }
+        }
+        return '';
+      }
+
+      async function handleExcelFilesSelected(fileList) {
+        if (typeof XLSX === 'undefined') {
+          showToast('Pustaka pembaca Excel (SheetJS) gagal dimuat. Periksa koneksi internet.', 'error');
+          return;
+        }
+
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+
+        const parsedClasses = [];
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          try {
+            const buffer = await file.arrayBuffer();
+            const workbook = XLSX.read(buffer, { type: 'array' });
+            const firstSheetName = workbook.SheetNames[0];
+            const sheet = workbook.Sheets[firstSheetName];
+            const jsonRows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
+
+            const meta = detectClassMetaFromFilename(file.name, i);
+            const normalizedRows = [];
+
+            for (const row of jsonRows) {
+              const alamatSurel = String(
+                findColumnValue(row, [/^alamat\s*surel/, /^email/, /surel/, /e-mail/])
+              ).trim();
+
+              if (!alamatSurel || !alamatSurel.includes('@')) continue;
+
+              const namaDepan = String(findColumnValue(row, [/^nama\s*depan/, /^first\s*name/, /^nama$/])).trim();
+              const namaBelakang = String(findColumnValue(row, [/^nama\s*belakang/, /^last\s*name/, /^surname/])).trim();
+              const status = String(findColumnValue(row, [/^status/, /^keadaan/, /^state/])).trim() || 'Selesai';
+              const dimulai = String(findColumnValue(row, [/^dimulai/, /^started/])).trim() || '-';
+              const selesai = String(findColumnValue(row, [/^selesai/, /^completed/, /^berakhir/])).trim() || '-';
+              const durasi = String(findColumnValue(row, [/^durasi/, /^waktu/, /^time\s*taken/])).trim() || '-';
+              const nilai = findColumnValue(row, [/^nilai/, /^grade/, /^skor/, /^score/]);
+
+              normalizedRows.push({
+                namaDepan,
+                namaBelakang,
+                alamatSurel,
+                status,
+                dimulai,
+                selesai,
+                durasi,
+                nilai: nilai !== '' ? String(nilai).trim() : '-'
+              });
+            }
+
+            if (normalizedRows.length > 0) {
+              parsedClasses.push({
+                id: meta.id,
+                name: meta.name,
+                subject: meta.subject,
+                sourceFile: file.name,
+                rows: normalizedRows
+              });
+            } else {
+              showToast(`File "${file.name}" tidak memiliki kolom Alamat surel yang valid.`, 'warning');
+            }
+          } catch (err) {
+            showToast(`Gagal membaca file "${file.name}": ${err.message}`, 'error');
+          }
+        }
+
+        if (parsedClasses.length > 0) {
+          const classRankOrder = ['X-1', 'X-2', 'XI-1', 'XI-2', 'XII-1', 'XII-2'];
+          parsedClasses.sort((a, b) => {
+            const idxA = classRankOrder.indexOf(a.id);
+            const idxB = classRankOrder.indexOf(b.id);
+            if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+            return a.id.localeCompare(b.id, 'id');
+          });
+
+          stagedClasses = parsedClasses;
+          renderImportPreview();
+          showToast(`Berhasil membaca ${parsedClasses.length} file Excel!`, 'success');
+        }
+      }
+
+      function renderImportPreview() {
+        const wrapper = document.getElementById('import-preview-wrapper');
+        const listEl = document.getElementById('import-preview-list');
+        const applyBtn = document.getElementById('btn-apply-imported');
+        const downloadBtn = document.getElementById('btn-download-html');
+
+        if (stagedClasses.length === 0) {
+          wrapper.classList.add('hidden');
+          applyBtn.disabled = true;
+          downloadBtn.disabled = true;
+          return;
+        }
+
+        wrapper.classList.remove('hidden');
+        applyBtn.disabled = false;
+        downloadBtn.disabled = false;
+
+        listEl.innerHTML = stagedClasses.map((cls, index) => {
+          const uniqueStudents = new Set(cls.rows.map((r) => extractNISN(r.alamatSurel))).size;
+          return `
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-xs font-extrabold">${escapeHTML(cls.id)}</span>
+                  <span class="text-xs font-bold text-slate-800 truncate">${escapeHTML(cls.sourceFile)}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                  ${uniqueStudents} siswa unik • ${cls.rows.length} baris rekaman • Mapel: ${escapeHTML(cls.subject)}
+                </p>
+              </div>
+              <input
+                type="text"
+                data-edit-class-id="${index}"
+                value="${escapeHTML(cls.id)}"
+                title="Ubah label kelas bila perlu"
+                class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800 text-center"
+              />
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-edit-class-id]').forEach((inp) => {
+          inp.addEventListener('change', () => {
+            const idx = parseInt(inp.getAttribute('data-edit-class-id'), 10);
+            const newId = inp.value.trim().toUpperCase();
+            if (newId && stagedClasses[idx]) {
+              stagedClasses[idx].id = newId;
+              stagedClasses[idx].name = `Kelas ${newId}`;
+              renderImportPreview();
+            }
+          });
+        });
+      }
+
+      function buildNewDatasetFromStaged(forExport = false) {
+        const kkmVal = parseInt(document.getElementById('cfg-kkm').value, 10) || 75;
+        const hideTeacher = forExport ? document.getElementById('cfg-hide-teacher').checked : false;
+
+        return {
+          config: {
+            appTitle: rawDataset?.config?.appTitle || 'Asesmen Sumatif',
+            academicYear: rawDataset?.config?.academicYear || '2026/2027',
+            kkm: kkmVal,
+            isDemoData: false,
+            hideTeacherButton: hideTeacher
+          },
+          classes: stagedClasses
+        };
+      }
+
+      /**
+       * Menghasilkan & mengunduh file HTML mandiri bersih tanpa script injeksi preview
+       */
+      function downloadStandaloneHTML() {
+        const classesToExport = stagedClasses.length > 0 ? stagedClasses : (rawDataset?.classes || []);
+        if (classesToExport.length === 0) return;
+
+        const exportDataset = stagedClasses.length > 0
+          ? buildNewDatasetFromStaged(true)
+          : {
+              ...rawDataset,
+              config: {
+                ...rawDataset.config,
+                isDemoData: false,
+                hideTeacherButton: document.getElementById('cfg-hide-teacher').checked
+              }
+            };
+
+        const clone = document.documentElement.cloneNode(true);
+
+        // Hapus script injeksi lingkungan preview agar file HTML hasil unduhan 100% bersih
+        clone.querySelectorAll('[data-bard-client-injected="true"]').forEach((el) => el.remove());
+
+        // Hapus style sementara hasil injeksi runtime Tailwind
+        clone.querySelectorAll('head style').forEach((styleTag) => {
+          if (styleTag.id !== 'custom-styles') {
+            styleTag.remove();
+          }
+        });
+
+        // Tempelkan raw data JSON asli ke dalam elemen data tertempel
+        const dataScript = clone.querySelector('#raw-excel-data');
+        if (dataScript) {
+          const scriptClosePattern = new RegExp('<' + '/script', 'gi');
+          const safeJson = JSON.stringify(exportDataset, null, 2).replace(scriptClosePattern, '\\u003c/script');
+          dataScript.textContent = '\n' + safeJson + '\n  ';
+        }
+
+        // Pastikan status halaman awal bersih (pemenang disembunyikan & hasil pencarian kosong)
+        const cloneMain = clone.querySelector('#main-container');
+        if (cloneMain) {
+          cloneMain.classList.add('justify-center');
+          cloneMain.classList.remove('justify-start');
+        }
+        const cloneResult = clone.querySelector('#result-section');
+        if (cloneResult) {
+          cloneResult.innerHTML = '';
+          cloneResult.classList.add('hidden');
+        }
+        const cloneLeaderboard = clone.querySelector('#leaderboard-section');
+        if (cloneLeaderboard) {
+          cloneLeaderboard.classList.add('hidden');
+        }
+        ['#class-tabs', '#class-stats-grid', '#podium-container', '#import-preview-list', '#toast-container'].forEach((sel) => {
+          const el = clone.querySelector(sel);
+          if (el) el.innerHTML = '';
+        });
+        const clonePreviewWrap = clone.querySelector('#import-preview-wrapper');
+        if (clonePreviewWrap) clonePreviewWrap.classList.add('hidden');
+        const cloneModal = clone.querySelector('#importer-modal');
+        if (cloneModal) cloneModal.classList.add('hidden');
+        const cloneInput = clone.querySelector('#nisn-input');
+        if (cloneInput) cloneInput.setAttribute('value', '');
+
+        const finalHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'RekamJejak-AsesmenSumatif-2026-2027.html';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        showToast('File HTML bersih siap bagikan berhasil diunduh!', 'success');
+      }
+
+      /* -------------------------------------------------------------------
+       * 11. EVENT LISTENERS & BOOTSTRAP APLIKASI
+       * ------------------------------------------------------------------- */
+
+      function initEventListeners() {
+        const form = document.getElementById('nisn-search-form');
+        const input = document.getElementById('nisn-input');
+        const clearBtn = document.getElementById('btn-clear-input');
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          performSearch(input.value);
+        });
+
+        input.addEventListener('input', toggleClearButton);
+
+        clearBtn.addEventListener('click', () => {
+          input.value = '';
+          toggleClearButton();
+          resetToHomeView();
+          input.focus();
+        });
+
+        // Tombol cepat demo NISN
+        document.querySelectorAll('[data-demo-nisn]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nisn = btn.getAttribute('data-demo-nisn');
+            input.value = nisn;
+            toggleClearButton();
+            performSearch(nisn);
+          });
+        });
+
+        // Toggle suara efek juara
+        document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+          soundEnabled = !soundEnabled;
+          document.getElementById('icon-sound-on').classList.toggle('hidden', !soundEnabled);
+          document.getElementById('icon-sound-off').classList.toggle('hidden', soundEnabled);
+          showToast(soundEnabled ? 'Efek suara juara diaktifkan.' : 'Efek suara juara dimatikan.', 'info');
+        });
+
+        // Kontrol Modal Impor Excel (Guru)
+        const modal = document.getElementById('importer-modal');
+        const openModal = () => modal.classList.remove('hidden');
+        const closeModal = () => modal.classList.add('hidden');
+
+        document.getElementById('btn-open-importer').addEventListener('click', openModal);
+        document.getElementById('banner-open-importer').addEventListener('click', openModal);
+        document.getElementById('btn-close-importer').addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal();
+        });
+
+        // Akses cepat tersembunyi untuk Guru: klik logo 5 kali berturut-turut untuk membuka modal Muat Excel
+        let logoClickCount = 0;
+        let logoClickTimer = null;
+        document.getElementById('brand-logo').addEventListener('click', () => {
+          logoClickCount++;
+          clearTimeout(logoClickTimer);
+          if (logoClickCount >= 5) {
+            logoClickCount = 0;
+            openModal();
+            showToast('Mode Guru dibuka.', 'info');
+          } else {
+            logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 1200);
+          }
+        });
+
+        const fileInput = document.getElementById('excel-file-input');
+        fileInput.addEventListener('change', (e) => {
+          handleExcelFilesSelected(e.target.files);
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-reset-import').addEventListener('click', () => {
+          stagedClasses = [];
+          renderImportPreview();
+        });
+
+        document.getElementById('btn-apply-imported').addEventListener('click', () => {
+          if (stagedClasses.length === 0) return;
+          const updatedDataset = buildNewDatasetFromStaged(false);
+          hydrateAppFromRawData(updatedDataset);
+          closeModal();
+          showToast('Data dari file Excel berhasil diterapkan! Silakan uji pencarian NISN.', 'success');
+        });
+
+        document.getElementById('btn-download-html').addEventListener('click', () => {
+          if (stagedClasses.length > 0) {
+            const updatedDataset = buildNewDatasetFromStaged(false);
+            hydrateAppFromRawData(updatedDataset);
+          }
+          downloadStandaloneHTML();
+        });
+      }
+
+      // Jalankan inisialisasi saat halaman siap
+      function bootstrapApp() {
+        try {
+          const rawText = document.getElementById('raw-excel-data').textContent;
+          const parsed = JSON.parse(rawText);
+          hydrateAppFromRawData(parsed);
+          initEventListeners();
+        } catch (err) {
+          showToast('Gagal memuat raw data tertempel: ' + err.message, 'error');
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', bootstrapApp);
+      } else {
+        bootstrapApp();
+      }
+    })();
+  </script>
+</body>
+</html>
